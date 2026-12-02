@@ -28,7 +28,6 @@ st.set_page_config(
 NAVY = "#172554"
 NAVY_DARK = "#0B1638"
 BLUE = "#2563EB"
-PURPLE = "#7C3AED"
 LAVENDER = "#EEF2FF"
 TEAL = "#0D9488"
 AMBER = "#D97706"
@@ -37,7 +36,6 @@ INK = "#1E293B"
 MUTED = "#64748B"
 WHITE = "#FFFFFF"
 GRID_COLOR = "#E2E8F0"
-HIGHLIGHT_BG = "#DBEAFE"
 
 
 def _light_altair_theme():
@@ -450,13 +448,7 @@ elif page == "Model performance":
     left, right = st.columns([1, 1])
     with left:
         section("Evaluation metrics")
-        st.dataframe(
-            scores.style.highlight_min(
-                subset=[c for c in ["MAE", "RMSE", "MAPE %"] if c in scores.columns],
-                color=HIGHLIGHT_BG,
-            ).format("{:.2f}"),
-            use_container_width=True,
-        )
+        st.dataframe(scores.round(2), use_container_width=True)
     with right:
         section("MAE by model")
         make_mae_bar_chart(scores, height=300, bar_color=BLUE)
@@ -486,35 +478,4 @@ else:
     with c2:
         kpi("Average per day", f"{may_average:,.0f}", "Predicted journeys", NAVY)
     with c3:
-        kpi("April actual total", f"{april_total:,.0f}" if april_total is not None else "—",
-            "Recorded journeys", TEAL)
-
-    section("Actual demand and May forecast")
-    combined = pd.concat(
-        [actual.rename("Actual demand"), may["forecast"].rename("May forecast")],
-        axis=1,
-    )
-    make_line_chart(combined, height=370, colors=[NAVY_DARK, TEAL])
-
-    section("Daily forecast details")
-    st.dataframe(
-        may[["forecast"]].rename(columns={"forecast": "Predicted journeys"}),
-        use_container_width=True,
-    )
-    st.download_button(
-        "⬇ Download May forecast CSV",
-        may.reset_index().to_csv(index=False).encode("utf-8"),
-        file_name="forecast_may.csv",
-        mime="text/csv",
-    )
-    st.markdown(
-        '<div class="insight"><b>Forecast limitation:</b> these values are estimates, not '
-        'observed journeys. Interpret them as planning guidance rather than exact daily counts.</div>',
-        unsafe_allow_html=True,
-    )
-
-st.markdown(
-    '<div style="text-align:center;color:#8992A8;font-size:.72rem;padding-top:22px">'
-    'UK Train Rides · Demand Forecast Dashboard</div>',
-    unsafe_allow_html=True,
-)
+        kpi("April actual total", f"{april
