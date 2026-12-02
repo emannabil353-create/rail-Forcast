@@ -29,7 +29,7 @@ NAVY = "#172554"
 NAVY_DARK = "#0B1638"
 BLUE = "#2563EB"
 PURPLE = "#7C3AED"
-LAVENDER = "#EEEAF8"
+LAVENDER = "#EEF2FF"
 TEAL = "#0D9488"
 AMBER = "#D97706"
 SLATE = "#475569"
@@ -37,8 +37,9 @@ INK = "#1E293B"
 MUTED = "#64748B"
 WHITE = "#FFFFFF"
 GRID_COLOR = "#E2E8F0"
+HIGHLIGHT_BG = "#DBEAFE"
 
-# Force Altair to use a clean light theme so it never inherits dark system/cloud styles
+
 def _light_altair_theme():
     return {
         "config": {
@@ -62,6 +63,7 @@ def _light_altair_theme():
             },
         }
     }
+
 
 alt.themes.register("uk_rail_light", _light_altair_theme)
 alt.themes.enable("uk_rail_light")
@@ -142,7 +144,7 @@ st.markdown(
     .panel-heading {{ color: {NAVY}; font-size: .92rem; font-weight: 800; margin-bottom: 2px; }}
     .panel-caption {{ color: {MUTED}; font-size: .73rem; margin-bottom: 10px; }}
     .insight {{
-        background: {LAVENDER}; border-left: 4px solid {PURPLE};
+        background: {LAVENDER}; border-left: 4px solid {BLUE};
         border-radius: 8px; padding: 11px 14px; color: {INK};
         font-size: .83rem; margin: 8px 0 12px 0;
     }}
@@ -160,7 +162,8 @@ st.markdown(
 )
 
 # ------------------------------ Chart helpers ---------------------------------
-PALETTE = [NAVY_DARK, TEAL, PURPLE, AMBER, BLUE, SLATE]
+PALETTE = [NAVY_DARK, TEAL, BLUE, AMBER, SLATE]
+
 
 def make_line_chart(df: pd.DataFrame, height: int = 300, colors: list[str] | None = None):
     """Render a clean multi-series or single-series line chart on a transparent/light background."""
@@ -206,6 +209,7 @@ def make_line_chart(df: pd.DataFrame, height: int = 300, colors: list[str] | Non
     )
     st.altair_chart(chart, use_container_width=True)
 
+
 def make_mae_bar_chart(scores_df: pd.DataFrame, height: int = 290, bar_color: str = BLUE):
     bar_df = (
         scores_df[["MAE"]]
@@ -239,6 +243,7 @@ def make_mae_bar_chart(scores_df: pd.DataFrame, height: int = 290, bar_color: st
     )
     st.altair_chart(chart, use_container_width=True)
 
+
 # ------------------------------ Sidebar ---------------------------------------
 with st.sidebar:
     st.markdown(
@@ -265,6 +270,7 @@ DATA_FILES = {
     "may": ("forecast_may.csv", "forecast_may.xlsx"),
 }
 
+
 def read_table(base_names, **kwargs):
     """Read the CSV version when present, otherwise use the Excel version."""
     for filename in base_names:
@@ -274,6 +280,7 @@ def read_table(base_names, **kwargs):
                 return pd.read_csv(path, **kwargs)
             return pd.read_excel(path, **kwargs)
     raise FileNotFoundError(f"{base_names[0]} (or {base_names[1]})")
+
 
 @st.cache_data
 def load_data():
@@ -302,6 +309,7 @@ def load_data():
         may = may.rename(columns={numeric_cols[0]: "forecast"})
     may["forecast"] = pd.to_numeric(may["forecast"], errors="coerce")
     return actual, april, scores, may.dropna(subset=["forecast"]).sort_index()
+
 
 try:
     actual, april, scores, may = load_data()
@@ -343,6 +351,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
 def kpi(label, value, help_text, accent=BLUE):
     st.markdown(
         f'<div class="kpi-card" style="border-top:4px solid {accent}">'
@@ -352,8 +361,10 @@ def kpi(label, value, help_text, accent=BLUE):
         unsafe_allow_html=True,
     )
 
+
 def section(title):
     st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
+
 
 # ------------------------------ Overview ---------------------------------------
 if page == "Overview":
@@ -362,9 +373,9 @@ if page == "Overview":
     with c1:
         kpi("Best performing model", str(best_model), "Lowest MAE on April test data", BLUE)
     with c2:
-        kpi("Average model error", f"{best_mae:,.1f}", "Journeys per day · MAE", PURPLE)
+        kpi("Average model error", f"{best_mae:,.1f}", "Journeys per day · MAE", TEAL)
     with c3:
-        kpi("May forecast total", f"{may_total:,.0f}", "Predicted journeys for the month", TEAL)
+        kpi("May forecast total", f"{may_total:,.0f}", "Predicted journeys for the month", NAVY)
     with c4:
         kpi("May daily average", f"{may_average:,.0f}", "Predicted journeys per day", AMBER)
 
@@ -380,7 +391,7 @@ if page == "Overview":
         selected = st.multiselect("Models to display", models, default=defaults, key="overview_models")
         plot_cols = (["Actual"] if "Actual" in april.columns else []) + selected
         if plot_cols:
-            make_line_chart(april[plot_cols], height=275, colors=[NAVY_DARK, AMBER, TEAL, PURPLE, BLUE])
+            make_line_chart(april[plot_cols], height=275, colors=[NAVY_DARK, AMBER, TEAL, BLUE, SLATE])
         else:
             st.info("No prediction columns were found in april_predictions.")
         st.markdown("</div>", unsafe_allow_html=True)
@@ -430,7 +441,7 @@ elif page == "Model performance":
     with c1:
         kpi("Best model", str(best_model), "Lowest MAE", BLUE)
     with c2:
-        kpi("Best MAE", f"{best_mae:,.2f}", "Journeys per day", PURPLE)
+        kpi("Best MAE", f"{best_mae:,.2f}", "Journeys per day", NAVY)
     with c3:
         rmse_best = scores.loc[best_model, "RMSE"] if "RMSE" in scores.columns else float("nan")
         kpi("Best model RMSE", f"{rmse_best:,.2f}" if pd.notna(rmse_best) else "—",
@@ -442,20 +453,20 @@ elif page == "Model performance":
         st.dataframe(
             scores.style.highlight_min(
                 subset=[c for c in ["MAE", "RMSE", "MAPE %"] if c in scores.columns],
-                color="#DCFCE7",
+                color=HIGHLIGHT_BG,
             ).format("{:.2f}"),
             use_container_width=True,
         )
     with right:
         section("MAE by model")
-        make_mae_bar_chart(scores, height=300, bar_color=PURPLE)
+        make_mae_bar_chart(scores, height=300, bar_color=BLUE)
 
     section("April actual vs model predictions")
     models = [col for col in april.columns if col != "Actual"]
     selected = st.multiselect("Choose models", models, default=models[:3], key="performance_models")
     plot_cols = (["Actual"] if "Actual" in april.columns else []) + selected
     if plot_cols:
-        make_line_chart(april[plot_cols], height=360, colors=[NAVY_DARK, TEAL, PURPLE, AMBER, BLUE])
+        make_line_chart(april[plot_cols], height=360, colors=[NAVY_DARK, TEAL, BLUE, AMBER, SLATE])
 
     st.caption(
         "MAE is the average absolute error. RMSE gives more weight to large errors. "
@@ -473,7 +484,7 @@ else:
     with c1:
         kpi("Forecast total · May", f"{may_total:,.0f}", "Predicted journeys", BLUE)
     with c2:
-        kpi("Average per day", f"{may_average:,.0f}", "Predicted journeys", PURPLE)
+        kpi("Average per day", f"{may_average:,.0f}", "Predicted journeys", NAVY)
     with c3:
         kpi("April actual total", f"{april_total:,.0f}" if april_total is not None else "—",
             "Recorded journeys", TEAL)
