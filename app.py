@@ -149,7 +149,48 @@ st.markdown(
     .sidebar-brand-wrap {{ display: flex; align-items: center; gap: 10px; }}
     .sidebar-brand {{ font-size: 1.03rem; font-weight: 800; letter-spacing: .5px; }}
     .sidebar-caption {{ font-size: .70rem; opacity: .75; margin-top: 2px; }}
-    div[data-testid="stDataFrame"] {{ border: 1px solid #E6E9F2; border-radius: 10px; }}
+
+    /* Force light background & crisp dark text on tables and download button */
+    div[data-testid="stDataFrame"], div[data-testid="stTable"] {{
+        background: {WHITE} !important;
+        color: {INK} !important;
+        border: 1px solid #E6E9F2;
+        border-radius: 10px;
+        overflow: hidden;
+    }}
+    div[data-testid="stTable"] table {{
+        width: 100%;
+        background: {WHITE} !important;
+        color: {INK} !important;
+        border-collapse: collapse;
+    }}
+    div[data-testid="stTable"] th {{
+        background: #F1F5F9 !important;
+        color: {NAVY} !important;
+        font-weight: 700 !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+        text-align: left !important;
+    }}
+    div[data-testid="stTable"] td {{
+        background: {WHITE} !important;
+        color: {INK} !important;
+        border-bottom: 1px solid #E2E8F0 !important;
+    }}
+    div[data-testid="stTable"] tr:nth-child(even) td {{
+        background: #F8FAFC !important;
+    }}
+    div[data-testid="stDownloadButton"] button {{
+        background: {BLUE} !important;
+        color: {WHITE} !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }}
+    div[data-testid="stDownloadButton"] button:hover {{
+        background: {NAVY} !important;
+        color: {WHITE} !important;
+    }}
+
     footer {{ visibility: hidden; }}
     @media (max-width: 768px) {{
         .hero-icon {{ display: none; }}
@@ -448,7 +489,7 @@ elif page == "Model performance":
     left, right = st.columns([1, 1])
     with left:
         section("Evaluation metrics")
-        st.dataframe(scores.round(2), use_container_width=True)
+        st.table(scores.round(2))
     with right:
         section("MAE by model")
         make_mae_bar_chart(scores, height=300, bar_color=BLUE)
@@ -489,10 +530,11 @@ else:
     make_line_chart(combined, height=370, colors=[NAVY_DARK, TEAL])
 
     section("Daily forecast details")
-    st.dataframe(
-        may[["forecast"]].rename(columns={"forecast": "Predicted journeys"}),
-        use_container_width=True,
-    )
+    may_display = may[["forecast"]].rename(columns={"forecast": "Predicted journeys"}).copy()
+    may_display.index = may_display.index.strftime("%Y-%m-%d")
+    may_display.index.name = "date"
+    may_display["Predicted journeys"] = may_display["Predicted journeys"].round(0).astype(int)
+    st.table(may_display)
     st.download_button(
         "⬇ Download May forecast CSV",
         may.reset_index().to_csv(index=False).encode("utf-8"),
