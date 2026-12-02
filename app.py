@@ -36,6 +36,35 @@ SLATE = "#475569"
 INK = "#1E293B"
 MUTED = "#64748B"
 WHITE = "#FFFFFF"
+GRID_COLOR = "#E2E8F0"
+
+# Force Altair to use a clean light theme so it never inherits dark system/cloud styles
+def _light_altair_theme():
+    return {
+        "config": {
+            "background": "transparent",
+            "view": {"fill": "transparent", "stroke": "transparent"},
+            "title": {"color": INK, "font": "Inter, sans-serif"},
+            "axis": {
+                "labelColor": SLATE,
+                "titleColor": INK,
+                "gridColor": GRID_COLOR,
+                "domainColor": "#CBD5E1",
+                "tickColor": "#CBD5E1",
+                "labelFont": "Inter, sans-serif",
+                "titleFont": "Inter, sans-serif",
+            },
+            "legend": {
+                "labelColor": INK,
+                "titleColor": INK,
+                "labelFont": "Inter, sans-serif",
+                "titleFont": "Inter, sans-serif",
+            },
+        }
+    }
+
+alt.themes.register("uk_rail_light", _light_altair_theme)
+alt.themes.enable("uk_rail_light")
 
 TRAIN_SVG_SIDEBAR = """
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
@@ -65,7 +94,7 @@ st.markdown(
     f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    html, body, [class*="css"] {{ font-family: Inter, sans-serif; }}
+    html, body, [class*="css"] {{ font-family: Inter, sans-serif; color-scheme: light; }}
     .stApp {{ background: #F4F5FA; color: {INK}; }}
     [data-testid="stHeader"] {{ background: transparent; }}
     [data-testid="stSidebar"] {{
@@ -134,7 +163,7 @@ st.markdown(
 PALETTE = [NAVY_DARK, TEAL, PURPLE, AMBER, BLUE, SLATE]
 
 def make_line_chart(df: pd.DataFrame, height: int = 300, colors: list[str] | None = None):
-    """Render a clean multi-series or single-series line chart without harsh red defaults."""
+    """Render a clean multi-series or single-series line chart on a transparent/light background."""
     melted = (
         df.reset_index()
         .rename(columns={df.index.name or "index": "Date"})
@@ -146,14 +175,24 @@ def make_line_chart(df: pd.DataFrame, height: int = 300, colors: list[str] | Non
 
     chart = (
         alt.Chart(melted)
-        .mark_line(strokeWidth=2.4)
+        .mark_line(strokeWidth=2.5)
         .encode(
-            x=alt.X("Date:T", title="Date"),
-            y=alt.Y("Value:Q", title="Journeys", scale=alt.Scale(zero=False)),
+            x=alt.X(
+                "Date:T",
+                title="Date",
+                axis=alt.Axis(labelColor=SLATE, titleColor=INK, gridColor=GRID_COLOR),
+            ),
+            y=alt.Y(
+                "Value:Q",
+                title="Journeys",
+                scale=alt.Scale(zero=False),
+                axis=alt.Axis(labelColor=SLATE, titleColor=INK, gridColor=GRID_COLOR),
+            ),
             color=alt.Color(
                 "Series:N",
                 title="Series",
                 scale=alt.Scale(domain=domain, range=active_colors[: len(domain)]),
+                legend=alt.Legend(labelColor=INK, titleColor=INK),
             ),
             tooltip=[
                 alt.Tooltip("Date:T", title="Date"),
@@ -161,7 +200,8 @@ def make_line_chart(df: pd.DataFrame, height: int = 300, colors: list[str] | Non
                 alt.Tooltip("Value:Q", title="Journeys", format=",.1f"),
             ],
         )
-        .properties(height=height)
+        .properties(height=height, background="transparent")
+        .configure_view(fill="transparent", stroke="transparent")
         .interactive()
     )
     st.altair_chart(chart, use_container_width=True)
@@ -178,14 +218,24 @@ def make_mae_bar_chart(scores_df: pd.DataFrame, height: int = 290, bar_color: st
         alt.Chart(bar_df)
         .mark_bar(cornerRadiusEnd=6, color=bar_color)
         .encode(
-            x=alt.X("MAE:Q", title="MAE (lower is better)"),
-            y=alt.Y("Model:N", sort=alt.EncodingSortField(field="MAE", order="ascending"), title="Model"),
+            x=alt.X(
+                "MAE:Q",
+                title="MAE (lower is better)",
+                axis=alt.Axis(labelColor=SLATE, titleColor=INK, gridColor=GRID_COLOR),
+            ),
+            y=alt.Y(
+                "Model:N",
+                sort=alt.EncodingSortField(field="MAE", order="ascending"),
+                title="Model",
+                axis=alt.Axis(labelColor=INK, titleColor=INK, gridColor=GRID_COLOR),
+            ),
             tooltip=[
                 alt.Tooltip("Model:N", title="Model"),
                 alt.Tooltip("MAE:Q", title="MAE", format=",.2f"),
             ],
         )
-        .properties(height=height)
+        .properties(height=height, background="transparent")
+        .configure_view(fill="transparent", stroke="transparent")
     )
     st.altair_chart(chart, use_container_width=True)
 
