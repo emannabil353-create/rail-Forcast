@@ -478,4 +478,30 @@ else:
     with c2:
         kpi("Average per day", f"{may_average:,.0f}", "Predicted journeys", NAVY)
     with c3:
-        kpi("April actual total", f"{april
+        kpi("April actual total", f"{april_total:,.0f}" if april_total is not None else "—",
+            "Recorded journeys", TEAL)
+
+    section("Actual demand and May forecast")
+    combined = pd.concat(
+        [actual.rename("Actual demand"), may["forecast"].rename("May forecast")],
+        axis=1,
+    )
+    make_line_chart(combined, height=370, colors=[NAVY_DARK, TEAL])
+
+    section("Daily forecast details")
+    st.dataframe(
+        may[["forecast"]].rename(columns={"forecast": "Predicted journeys"}),
+        use_container_width=True,
+    )
+    st.download_button(
+        "⬇ Download May forecast CSV",
+        may.reset_index().to_csv(index=False).encode("utf-8"),
+        file_name="forecast_may.csv",
+        mime="text/csv",
+    )
+
+st.markdown(
+    '<div style="text-align:center;color:#8992A8;font-size:.72rem;padding-top:22px">'
+    'UK Train Rides · Demand Forecast Dashboard</div>',
+    unsafe_allow_html=True,
+)
